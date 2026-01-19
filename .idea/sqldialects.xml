@@ -3,5 +3,6 @@
   <component name="SqlDialectMappings">
     <file url="file://$PROJECT_DIR$/.idea/queries/Query.sql" dialect="PostgreSQL" />
     <file url="file://$PROJECT_DIR$/.idea/queries/Query_1.sql" dialect="PostgreSQL" />
+    <file url="file://$PROJECT_DIR$/internal/database/tasks.go" dialect="PostgreSQL" />
   </component>
 </project>

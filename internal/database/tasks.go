@@ -46,7 +46,7 @@ func (s *TaskStore) GetById(id int) (*models.Task, error) {
 
 	err := s.db.Get(&task, query, id)
 	if err != nil {
-		if err == sql.ErrNoRows {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrTaskNotFound
 		}
 		return nil, err
