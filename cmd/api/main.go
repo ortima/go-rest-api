@@ -1,7 +1,9 @@
 package main
 
-import "rest-api/internal/app"
+import (
+	"rest-api/internal"
+)
 
 func main() {
-	app.Run()
+	internal.Run()
 }

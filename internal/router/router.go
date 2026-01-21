@@ -2,38 +2,42 @@ package router
 
 import (
 	"net/http"
-
-	"rest-api/internal/database"
-	"rest-api/internal/handlers"
+	"rest-api/internal/app"
+	"rest-api/internal/auth"
+	"rest-api/internal/handlers/tasks"
 	"rest-api/internal/middleware"
 
 	"github.com/go-chi/chi/v5"
 )
 
-func NewRouter(taskStore *database.TaskStore) http.Handler {
+func NewRouter(a *app.App) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.Logging)
 
-	h := handlers.NewHandlers(taskStore)
+	taskHandler := tasks.NewHandlers(a.Stores.TaskStore)
+	authHandler := auth.NewAuthHandler(a.Stores.UserStore, a.JWTSecret)
 
 	r.Route("/api", func(r chi.Router) {
 
-		// public
-		r.Get("/tasks", h.GetAllTasks)
+		r.Post("/register", authHandler.Register)
+		r.Post("/login", authHandler.Login)
 
-		// protected
-		r.Group(func(r chi.Router) {
-			r.Use(middleware.Auth)
+		// Tasks routes
+		r.Route("/tasks", func(r chi.Router) {
+			r.Get("/", taskHandler.GetAllTasks)
 
-			r.Post("/tasks", h.CreateTask)
+			r.Group(func(r chi.Router) {
+				//r.Use(middleware.AuthMiddleware(a.JWTSecret))
+				r.Post("/", taskHandler.CreateTask)
 
-			r.Route("/tasks/{id}", func(r chi.Router) {
-				r.Get("/", h.GetTaskById)
-				r.Put("/", h.UpdateTask)
-				r.Delete("/", h.DeleteTask)
+				r.Get("/{id}", taskHandler.GetTaskById)
+				r.Put("/{id}", taskHandler.UpdateTask)
+				r.Delete("/{id}", taskHandler.DeleteTask)
+
 			})
 		})
+
 	})
 
 	return r
