@@ -1,37 +1,25 @@
 package app
 
 import (
-	"log"
-	"net/http"
 	"rest-api/internal/config"
 	"rest-api/internal/database"
-	"rest-api/internal/router"
-
-	"github.com/joho/godotenv"
 )
 
-func Run() {
-	_ = godotenv.Load()
+type App struct {
+	Stores    *database.Stores
+	JWTSecret []byte
+}
 
-	cfg, err := config.LoadConfig()
+func NewApp(dbURL string, cfg *config.Config) (*App, error) {
+	db, err := database.Connect(dbURL)
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 
-	db, err := database.Connect(cfg.DatabaseUrl)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer db.Close()
+	stores := database.NewStores(db)
 
-	taskStore := database.NewTaskStore(db)
-
-	r := router.NewRouter(taskStore)
-
-	addr := ":" + cfg.ServerPort
-	log.Printf("Server started on %s", addr)
-
-	if err := http.ListenAndServe(addr, r); err != nil {
-		log.Fatal(err)
-	}
+	return &App{
+		Stores:    stores,
+		JWTSecret: []byte(cfg.JWTSecret),
+	}, nil
 }

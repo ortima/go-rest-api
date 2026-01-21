@@ -9,6 +9,7 @@ import (
 type Config struct {
 	DatabaseUrl string
 	ServerPort  string
+	JWTSecret   string
 }
 
 func LoadConfig() (*Config, error) {
@@ -20,9 +21,15 @@ func LoadConfig() (*Config, error) {
 
 	serverPort := getEnv("SERVER_PORT", "8080")
 
+	jwtSecret, ok := os.LookupEnv("JWT_SECRET")
+	if !ok {
+		return nil, errors.New("JWT_SECRET environment variable not set")
+	}
+
 	return &Config{
 		DatabaseUrl: dbUrl,
 		ServerPort:  serverPort,
+		JWTSecret:   jwtSecret,
 	}, nil
 }
 
